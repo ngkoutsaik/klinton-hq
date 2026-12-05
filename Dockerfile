@@ -22,8 +22,12 @@ RUN npm run build
 
 FROM base
 
+# TRUSTED_PROXY=off: the image defaults to "cloudflare", where nginx sets REMOTE_ADDR from a
+# CF-Connecting-IP header sent by any private address, so clients could spoof their IP through Traefik.
+# Laravel resolves the client IP instead (TRUSTED_PROXIES).
 ENV PHP_OPCACHE_ENABLE=1 \
-    AUTORUN_ENABLED=true
+    AUTORUN_ENABLED=true \
+    TRUSTED_PROXY=off
 
 COPY --chown=www-data:www-data . .
 COPY --from=vendor --chown=www-data:www-data /var/www/html/vendor ./vendor
