@@ -6,6 +6,7 @@ use App\Models\Resume;
 use Exception;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Spatie\LaravelPdf\PdfBuilder;
@@ -24,15 +25,7 @@ class HomeController extends Controller
      */
     public function home(): View
     {
-        $resume = Resume::publishedFor($this->adminEmail)->with(
-            'user',
-            'activeExtraInfo',
-            'activeSkills',
-            'links',
-            'workExperiences',
-            'education'
-        )
-            ->first();
+        $resume = $this->getResume();
 
         if ($resume === null) {
             return view('coming-soon');
@@ -46,15 +39,7 @@ class HomeController extends Controller
      */
     public function download(): PdfBuilder
     {
-        $resume = Resume::publishedFor($this->adminEmail)->with(
-            'user',
-            'activeExtraInfo',
-            'activeSkills',
-            'links',
-            'workExperiences',
-            'education'
-        )
-            ->first();
+        $resume = $this->getResume();
 
         abort_if($resume === null, 404);
         $user = $resume->user;
@@ -64,5 +49,31 @@ class HomeController extends Controller
             ->format('a4')
             ->cache()
             ->download($fileName);
+    }
+
+    public function preview(): View
+    {
+        Gate::authorize('viewPreview', Resume::class);
+
+        $resume = $this->getResume();
+
+        if ($resume === null) {
+            return view('coming-soon');
+        }
+
+        return view('preview', ['resume' => $resume]);
+    }
+
+    private function getResume(): ?Resume
+    {
+        return Resume::publishedFor($this->adminEmail)->with(
+            'user',
+            'activeExtraInfo',
+            'activeSkills',
+            'links',
+            'workExperiences',
+            'education'
+        )
+            ->first();
     }
 }
