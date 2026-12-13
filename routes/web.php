@@ -17,6 +17,8 @@ Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::get('/download', [HomeController::class, 'download'])->name('resume.download')
     ->middleware(['throttle:20,1', NoIndex::class]);
 
+Route::get('/preview', [HomeController::class, 'preview'])->name('resume.preview')->middleware(NoIndex::class);
+
 Route::get('/contact/challenge', AltchaChallengeController::class)->name('contact.challenge')
     ->middleware([EnsureContactFormEnabled::class, 'throttle:20,1', NoIndex::class]);
 

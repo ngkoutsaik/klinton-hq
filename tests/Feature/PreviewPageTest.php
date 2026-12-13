@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Resume;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Tests\TestCase;
+
+class PreviewPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const string ADMIN_EMAIL = 'test@example.com';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+
+        Config::set('admin.email', self::ADMIN_EMAIL);
+    }
+
+    public function test_it_forbids_a_guest(): void
+    {
+        $this->get('/preview')->assertForbidden();
+    }
+
+    public function test_it_forbids_a_user_who_is_not_an_admin(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/preview')
+            ->assertForbidden();
+    }
+
+    public function test_it_shows_the_preview_to_the_admin(): void
+    {
+        $admin = User::factory()->admin()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($admin)->create();
+
+        $this->actingAs($admin)
+            ->get('/preview')
+            ->assertOk()
+            ->assertViewIs('preview')
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function test_it_shows_coming_soon_to_the_admin_when_there_is_no_published_resume(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(['email' => self::ADMIN_EMAIL]))
+            ->get('/preview')
+            ->assertOk()
+            ->assertViewIs('coming-soon');
+    }
+}
