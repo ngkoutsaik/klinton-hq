@@ -1,6 +1,7 @@
 @use('Illuminate\Support\Facades\Request')
 @use('Illuminate\Support\Facades\Session')
 @use('Illuminate\Support\Facades\URL')
+@vite('resources/js/altcha.js')
 <section class="resume-section" id="contact">
     <h2 class="section-title">Contact</h2>
 
@@ -51,6 +52,12 @@
             </label>
             @error('privacy_consent')
                 <p class="contact-error" id="contact-privacy-error">{{ $message }}</p>
+            @enderror
+        </div>
+        <div>
+            <altcha-widget challenge="{{ URL::route('contact.challenge') }}"></altcha-widget>
+            @error('altcha')
+                <p class="contact-error" id="contact-altcha-error">{{ $message }}</p>
             @enderror
         </div>
 

@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidAltcha;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 
 class StoreContactFormRequest extends FormRequest
@@ -28,6 +30,7 @@ class StoreContactFormRequest extends FormRequest
             'subject' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:5000'],
             'privacy_consent' => ['accepted'],
+            'altcha' => ['required', 'string', App::make(ValidAltcha::class)],
         ];
     }
 

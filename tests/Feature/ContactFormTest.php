@@ -41,7 +41,8 @@ class ContactFormTest extends TestCase
             ->assertSee('action="'.URL::route('contact.store').'"', escape: false)
             ->assertSee('name="_token"', escape: false)
             ->assertSee('popovertarget="privacy-notice"', escape: false)
-            ->assertSee('href="#contact"', escape: false);
+            ->assertSee('href="#contact"', escape: false)
+            ->assertSee('<altcha-widget challenge="'.URL::route('contact.challenge').'">', escape: false);
     }
 
     public function test_it_hides_the_form_on_the_homepage_when_disabled(): void
@@ -72,6 +73,7 @@ class ContactFormTest extends TestCase
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
             'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
         ]);
 
         $response->assertRedirect(URL::to('/').'#contact')
@@ -92,6 +94,7 @@ class ContactFormTest extends TestCase
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
             'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
         ]);
 
         $contactForm = ContactForm::sole();
@@ -108,6 +111,7 @@ class ContactFormTest extends TestCase
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
             'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
             'sent' => '1',
         ]);
 
@@ -123,6 +127,7 @@ class ContactFormTest extends TestCase
             'subject' => 'The subject field is required.',
             'message' => 'The message field is required.',
             'privacy_consent' => 'Please agree to the privacy notice.',
+            'altcha' => 'The altcha field is required.',
         ]);
         $this->assertDatabaseEmpty(ContactForm::class);
     }
@@ -137,6 +142,7 @@ class ContactFormTest extends TestCase
             'subject too long' => [['subject' => str_repeat('a', 256)], 'subject', 'The subject field must not be greater than 255 characters.'],
             'message too long' => [['message' => str_repeat('a', 5001)], 'message', 'The message field must not be greater than 5000 characters.'],
             'consent not given' => [['privacy_consent' => '0'], 'privacy_consent', 'Please agree to the privacy notice.'],
+            'altcha not solved' => [['altcha' => 'not-a-solution'], 'altcha', 'Verification failed, please try again.'],
         ];
     }
 
@@ -151,6 +157,7 @@ class ContactFormTest extends TestCase
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
             'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
             ...$override,
         ]);
 
@@ -182,6 +189,7 @@ class ContactFormTest extends TestCase
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
             'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
         ]);
 
         $response->assertNotFound();
