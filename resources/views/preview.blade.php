@@ -9,6 +9,7 @@
     $skills = $resume->activeSkills;
     $skillsByType = $skills->groupBy(fn ($skill) => $skill->type->value);
     $showContactForm = Config::boolean('contact.enabled') ;
+    $appName = Config::string('app.name');
 
     $jobTitle = 'Senior Software Engineer';
     $pageTitle = "{$fullName} – {$jobTitle}";
@@ -53,72 +54,76 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $description }}">
-
+    @vite('resources/css/home.css')
     <script type="application/ld+json">{!! json_encode($personSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 </head>
 <body>
-<main class="resume">
-    <header class="resume-header">
-        <div class="resume-identity">
-            <div class="resume-heading">
-                <h1 class="resume-name">{{ $fullName }}</h1>
-{{--                @if($lookingForRole)--}}
-{{--                    <span class="status-badge">--}}
-{{--                    <span class="status-dot" aria-hidden="true"></span>--}}
-{{--                    Open to work--}}
-{{--                </span>--}}
-{{--                @endif--}}
-            </div>
+<header class="site-header">
+    <div class="container navigation">
+        <a class="navigation-home" href="#top">{{$appName}}</a>
+        <nav class="navigation-menu">
+            <a href="#work">Work</a>
+            <a href="#experience">Experience</a>
+            <a href="#skills">Skills</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
 
-            @if($extraInfos)
-                <p class="extra-info">{{ $extraInfos->pluck('value')->implode(' | ') }}</p>
-            @endif
-
-            @if($links->isNotEmpty())
-                <ul class="link-list">
-                    @foreach($links as $link)
-                        <li>
-                            <a href="{{ $link->url }}"
-                               @if($link->open_in_new_tab) target="_blank" rel="me noopener noreferrer"
-                               @else rel="me" @endif>
-                                <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                                </svg>
-                                {{ $link->title ?: $link->url }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+    <div class="resume-identity">
+        <div class="resume-heading">
+            <h1 class="resume-name">{{ $fullName }}</h1>
         </div>
 
-        <div class="header-actions">
-            @if($showContactForm)
-                <a href="#contact" class="download-button">
-                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect width="20" height="16" x="2" y="4" rx="2"/>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                    </svg>
-                    Contact
-                </a>
-            @endif
-            <a href="{{route('resume.download')}}" class="download-button">
+        @if($extraInfos)
+            <p class="extra-info">{{ $extraInfos->pluck('value')->implode(' | ') }}</p>
+        @endif
+
+        @if($links->isNotEmpty())
+            <ul class="link-list">
+                @foreach($links as $link)
+                    <li>
+                        <a href="{{ $link->url }}"
+                           @if($link->open_in_new_tab) target="_blank" rel="me noopener noreferrer"
+                           @else rel="me" @endif>
+                            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            {{ $link->title ?: $link->url }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+
+    <div class="header-actions">
+        @if($showContactForm)
+            <a href="#contact" class="download-button">
                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" x2="12" y1="15" y2="3"/>
+                    <rect width="20" height="16" x="2" y="4" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                 </svg>
-                Download CV
+                Contact
             </a>
-        </div>
-    </header>
+        @endif
+        <a href="{{route('resume.download')}}" class="download-button">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            Download CV
+        </a>
+    </div>
 
     @if($resume->intro)
         <section class="resume-section">
@@ -127,20 +132,29 @@
         </section>
     @endif
 
-    @if($workExperiences->isNotEmpty())
-        <x-resume-entries title='Work Experience' :entries="$workExperiences"></x-resume-entries>
-    @endif
+    <div id="experience">
+        @if($workExperiences->isNotEmpty())
+            <x-resume-entries title='Work Experience' :entries="$workExperiences"></x-resume-entries>
+        @endif
 
-    @if($education->isNotEmpty())
-        <x-resume-entries title="Education" :entries="$education"></x-resume-entries>
-    @endif
-    @if($skillsByType->isNotEmpty())
-        <x-resume-skills :skills-by-type="$skillsByType"></x-resume-skills>
-    @endif
+        @if($education->isNotEmpty())
+            <x-resume-entries title="Education" :entries="$education"></x-resume-entries>
+        @endif
+    </div>
+    <div id="skills">
+        @if($skillsByType->isNotEmpty())
+            <x-resume-skills :skills-by-type="$skillsByType"></x-resume-skills>
+        @endif
+    </div>
 
     @if($showContactForm)
         <x-contact-form></x-contact-form>
     @endif
+
 </main>
+
+<footer class="site-footer">
+    <div class="container">my work my trademark</div>
+</footer>
 </body>
 </html>
