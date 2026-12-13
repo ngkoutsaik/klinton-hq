@@ -62,4 +62,9 @@ class ResumePolicy
     {
         return true;
     }
+
+    public function viewPreview(User $user): bool
+    {
+        return $user->is_admin;
+    }
 }
