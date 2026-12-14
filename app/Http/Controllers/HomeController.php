@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Language;
 use App\Models\Resume;
 use Exception;
 use Illuminate\Container\Attributes\Config;
@@ -73,7 +74,7 @@ class HomeController extends Controller
             'links',
             'workExperiences',
             'education'
-        )
+        )->where('locale', Language::EN)
             ->first();
     }
 }

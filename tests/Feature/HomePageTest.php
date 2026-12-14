@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Language;
 use App\Enums\SkillType;
 use App\Models\Resume;
 use App\Models\ResumeEntry;
@@ -43,6 +44,25 @@ class HomePageTest extends TestCase
         $response->assertViewIs('home');
         $response->assertSeeText('Jane Doe');
         $response->assertSee('<p>Backend developer who likes tidy code.</p>', escape: false);
+    }
+
+    public function test_it_shows_the_english_resume_when_a_slovenian_one_is_also_published(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::SL,
+            'intro' => '<p>Razvijalec zalednih sistemov.</p>',
+        ]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::EN,
+            'intro' => '<p>Backend developer.</p>',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('<p>Backend developer.</p>', escape: false);
+        $response->assertDontSee('Razvijalec zalednih sistemov.');
     }
 
     public function test_it_shows_work_experience_and_education_in_their_own_sections(): void

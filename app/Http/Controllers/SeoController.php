@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Language;
 use App\Models\Resume;
 use Exception;
 use Illuminate\Container\Attributes\Config;
@@ -20,7 +21,7 @@ class SeoController extends Controller
             throw new Exception('Admin email is not set');
         }
 
-        $resume = Resume::publishedFor($this->adminEmail)->first();
+        $resume = Resume::publishedFor($this->adminEmail)->where('resumes.locale', Language::EN)->first();
 
         abort_if($resume === null, 404);
 
