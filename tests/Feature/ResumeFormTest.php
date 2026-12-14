@@ -160,6 +160,32 @@ class ResumeFormTest extends TestCase
         $this->assertSame(Language::EN, $resume->fresh()->locale);
     }
 
+    public function test_it_rejects_publishing_a_second_resume_in_the_same_language(): void
+    {
+        $owner = User::factory()->create();
+        Resume::factory()->recycle($owner)->published()->create(['locale' => Language::SL]);
+        $draft = Resume::factory()->recycle($owner)->create(['locale' => Language::SL]);
+
+        Livewire::test(EditResume::class, ['record' => $draft->getRouteKey()])
+            ->set('data.published', true)
+            ->call('save')
+            ->assertHasFormErrors(['published']);
+
+        $this->assertFalse($draft->fresh()->published);
+    }
+
+    public function test_it_allows_saving_the_published_resume_while_another_language_is_published(): void
+    {
+        $owner = User::factory()->create();
+        Resume::factory()->recycle($owner)->published()->create(['locale' => Language::EN]);
+        $published = Resume::factory()->recycle($owner)->published()->create(['locale' => Language::SL]);
+
+        Livewire::test(EditResume::class, ['record' => $published->getRouteKey()])
+            ->set('data.published', true)
+            ->call('save')
+            ->assertHasNoFormErrors(['published']);
+    }
+
     public function test_it_rejects_an_end_year_before_the_start_year(): void
     {
         [$component, $key] = $this->createWithWorkEntry(['start_year' => 2020, 'end_year' => 2019]);

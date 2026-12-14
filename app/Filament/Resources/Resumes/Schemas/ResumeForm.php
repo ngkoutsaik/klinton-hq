@@ -6,7 +6,9 @@ use App\Enums\Language;
 use App\Enums\LinkIcon;
 use App\Enums\ResumeEntryType;
 use App\Enums\SkillType;
+use App\Models\Resume;
 use App\Models\Skill;
+use App\Rules\OnePublishedResumePerLanguage;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
@@ -106,12 +108,22 @@ class ResumeForm
             $workExperiences,
             $education,
             Grid::make(3)->schema([
-                Checkbox::make('published'),
+                self::getPublishedCheckbox(),
                 Checkbox::make('looking_for_role'),
             ]),
         ];
 
         return $schema->components($resume)->columns(1);
+    }
+
+    protected static function getPublishedCheckbox(): Checkbox
+    {
+        return Checkbox::make('published')
+            ->rule(
+                fn (Get $get, ?Resume $record): OnePublishedResumePerLanguage => new OnePublishedResumePerLanguage(
+                    $get('locale'), $record
+                )
+            );
     }
 
     protected static function getConfiguredRichEditorComponent(string $label): RichEditor
