@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\ResumeEntryType;
 use Database\Factories\ResumeFactory;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
@@ -20,6 +21,7 @@ class Resume extends Model
     use HasFactory;
 
     protected $fillable = [
+        'locale',
         'title',
         'intro',
         'user_id',
@@ -30,6 +32,7 @@ class Resume extends Model
     protected $casts = [
         'published' => 'boolean',
         'looking_for_role' => 'boolean',
+        'locale' => Language::class,
     ];
 
     /**
