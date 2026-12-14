@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Resumes\Tables;
 
 use App\Enums\Language;
+use App\Filament\Resources\Resumes\Actions\TranslateResumeAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -44,6 +45,7 @@ class ResumesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                TranslateResumeAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

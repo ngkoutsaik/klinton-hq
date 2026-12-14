@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @SuppressWarnings("PHPMD.TooManyPublicMethods")
@@ -124,5 +125,23 @@ class Resume extends Model
     public function scopePublishedFor(EloquentBuilder $query, ?string $email): void
     {
         $query->where('published', true)->whereRelation('user', 'email', $email);
+    }
+
+    public function duplicateAsTranslation(Language $language): Resume
+    {
+        return DB::transaction(function () use ($language): Resume {
+            $translation = $this->replicate(['published_locale']);
+            $translation->locale = $language;
+            $translation->published = false;
+            $translation->save();
+
+            foreach (['resumeEntries', 'links', 'extraInfo', 'resumeSkills'] as $relation) {
+                foreach ($this->{$relation} as $child) {
+                    $translation->{$relation}()->save($child->replicate());
+                }
+            }
+
+            return $translation;
+        });
     }
 }
