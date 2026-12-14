@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Language;
 use App\Enums\ResumeEntryType;
 use App\Enums\SkillType;
 use App\Filament\Resources\Resumes\Pages\CreateResume;
@@ -138,6 +139,25 @@ class ResumeFormTest extends TestCase
 
         $this->assertSame(['Backend Developer'], array_column($state['workExperiences'], 'title'));
         $this->assertSame(['BSc Computer Science'], array_column($state['education'], 'title'));
+    }
+
+    public function test_it_lets_the_language_be_chosen_when_creating(): void
+    {
+        Livewire::test(CreateResume::class)
+            ->assertFormFieldEnabled('locale');
+    }
+
+    public function test_it_keeps_the_language_of_an_existing_resume_when_editing(): void
+    {
+        $resume = Resume::factory()->create(['locale' => Language::EN]);
+
+        Livewire::test(EditResume::class, ['record' => $resume->getRouteKey()])
+            ->assertFormFieldDisabled('locale')
+            ->set('data.locale', Language::SL->value)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(Language::EN, $resume->fresh()->locale);
     }
 
     public function test_it_rejects_an_end_year_before_the_start_year(): void

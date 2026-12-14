@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Resumes\Schemas;
 
+use App\Enums\Language;
 use App\Enums\LinkIcon;
 use App\Enums\ResumeEntryType;
 use App\Enums\SkillType;
@@ -94,8 +95,8 @@ class ResumeForm
 
         $resume = [
             Grid::make(2)->schema([
-                TextInput::make('title')
-                    ->required(),
+                TextInput::make('title')->required(),
+                Select::make('locale')->label('Language')->options(Language::class)->default(Language::EN)->required()->disabledOn('edit'),
             ]),
             $user,
             self::getConfiguredRichEditorComponent('intro'),
