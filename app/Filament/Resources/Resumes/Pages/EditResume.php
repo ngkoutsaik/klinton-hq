@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Resumes\Pages;
 
+use App\Filament\Resources\Resumes\Actions\TranslateResumeAction;
 use App\Filament\Resources\Resumes\ResumeResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -15,6 +16,7 @@ class EditResume extends EditRecord
     {
         return [
             ViewAction::make(),
+            TranslateResumeAction::make(),
             DeleteAction::make(),
         ];
     }

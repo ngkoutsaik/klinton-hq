@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\ResumeEntryType;
 use Database\Factories\ResumeFactory;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @SuppressWarnings("PHPMD.TooManyPublicMethods")
@@ -20,6 +22,7 @@ class Resume extends Model
     use HasFactory;
 
     protected $fillable = [
+        'locale',
         'title',
         'intro',
         'user_id',
@@ -30,6 +33,7 @@ class Resume extends Model
     protected $casts = [
         'published' => 'boolean',
         'looking_for_role' => 'boolean',
+        'locale' => Language::class,
     ];
 
     /**
@@ -121,5 +125,23 @@ class Resume extends Model
     public function scopePublishedFor(EloquentBuilder $query, ?string $email): void
     {
         $query->where('published', true)->whereRelation('user', 'email', $email);
+    }
+
+    public function duplicateAsTranslation(Language $language): Resume
+    {
+        return DB::transaction(function () use ($language): Resume {
+            $translation = $this->replicate(['published_locale']);
+            $translation->locale = $language;
+            $translation->published = false;
+            $translation->save();
+
+            foreach (['resumeEntries', 'links', 'extraInfo', 'resumeSkills'] as $relation) {
+                foreach ($this->{$relation} as $child) {
+                    $translation->{$relation}()->save($child->replicate());
+                }
+            }
+
+            return $translation;
+        });
     }
 }

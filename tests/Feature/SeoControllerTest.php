@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Language;
 use App\Models\Resume;
 use App\Models\User;
 use Exception;
@@ -35,6 +36,24 @@ class SeoControllerTest extends TestCase
         $response->assertHeader('Content-Type', 'application/xml');
         $response->assertSee('<loc>'.url('/').'</loc>', escape: false);
         $response->assertSee('<lastmod>'.$resume->updated_at->toAtomString().'</lastmod>', escape: false);
+    }
+
+    public function test_the_sitemap_uses_the_english_resume_when_a_slovenian_one_is_also_published(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::SL,
+            'updated_at' => Carbon::parse('2026-05-05 05:05:05'),
+        ]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::EN,
+            'updated_at' => Carbon::parse('2026-01-02 03:04:05'),
+        ]);
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk();
+        $response->assertSee('<lastmod>2026-01-02T03:04:05+00:00</lastmod>', escape: false);
     }
 
     public function test_the_sitemap_is_not_found_for_an_unpublished_resume(): void
