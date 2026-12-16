@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Language;
 use App\Models\Resume;
 use Exception;
 use Illuminate\Container\Attributes\Config;
@@ -13,7 +12,7 @@ class SeoController extends Controller
     public function __construct(#[Config('admin.email')] protected ?string $adminEmail) {}
 
     /**
-     * List the public pages for search engines.
+     * List the homepage of each published language for search engines.
      */
     public function sitemap(): Response
     {
@@ -21,12 +20,12 @@ class SeoController extends Controller
             throw new Exception('Admin email is not set');
         }
 
-        $resume = Resume::publishedFor($this->adminEmail)->where('resumes.locale', Language::EN)->first();
+        $resumes = Resume::publishedFor($this->adminEmail)->orderBy('locale')->get();
 
-        abort_if($resume === null, 404);
+        abort_if($resumes->isEmpty(), 404);
 
         return response()
-            ->view('sitemap', ['resume' => $resume])
+            ->view('sitemap', ['resumes' => $resumes])
             ->header('Content-Type', 'application/xml');
     }
 
