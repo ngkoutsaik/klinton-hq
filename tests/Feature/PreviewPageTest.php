@@ -23,6 +23,11 @@ class PreviewPageTest extends TestCase
         Config::set('admin.email', self::ADMIN_EMAIL);
     }
 
+    public function test_the_old_url_redirects_permanently_to_the_default_language(): void
+    {
+        $this->get('/preview')->assertMovedPermanently()->assertRedirect('/en/preview');
+    }
+
     public function test_it_forbids_a_guest(): void
     {
         $this->get('/en/preview')->assertForbidden();

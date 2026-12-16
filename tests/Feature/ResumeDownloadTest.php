@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Language;
 use App\Models\Resume;
 use App\Models\ResumeEntry;
 use App\Models\User;
@@ -41,6 +42,30 @@ class ResumeDownloadTest extends TestCase
             && $pdf->format === 'a4'
             && $pdf->isDownload()
             && $pdf->downloadName === 'jane_doe.pdf');
+    }
+
+    public function test_it_downloads_the_resume_in_the_language_from_the_url(): void
+    {
+        $owner = User::factory()->create(['email' => self::OWNER_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+        $slovenianResume = Resume::factory()->published()->for($owner)->create(['locale' => Language::SL]);
+
+        $this->get('/sl/download')->assertOk();
+
+        Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->viewData['resume']->is($slovenianResume));
+    }
+
+    public function test_it_returns_not_found_when_the_resume_is_not_translated_into_that_language(): void
+    {
+        $owner = User::factory()->create(['email' => self::OWNER_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+
+        $this->get('/sl/download')->assertNotFound();
+    }
+
+    public function test_the_old_url_redirects_permanently_to_the_default_language(): void
+    {
+        $this->get('/download')->assertMovedPermanently()->assertRedirect('/en/download');
     }
 
     public function test_it_tells_search_engines_not_to_index_the_pdf(): void
