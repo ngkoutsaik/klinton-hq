@@ -65,6 +65,70 @@ class HomePageTest extends TestCase
         $response->assertDontSee('Razvijalec zalednih sistemov.');
     }
 
+    public function test_it_shows_the_resume_in_the_language_from_the_url(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::EN,
+            'intro' => '<p>Backend developer.</p>',
+        ]);
+        Resume::factory()->published()->for($owner)->create([
+            'locale' => Language::SL,
+            'intro' => '<p>Razvijalec zalednih sistemov.</p>',
+        ]);
+
+        $response = $this->get('/sl');
+
+        $response->assertOk();
+        $response->assertSee('<p>Razvijalec zalednih sistemov.</p>', escape: false);
+        $response->assertDontSee('Backend developer.');
+    }
+
+    public function test_the_root_redirects_to_the_default_language(): void
+    {
+        $this->get('/')->assertFound()->assertRedirect('/en');
+    }
+
+    public function test_it_returns_404_with_a_homepage_link_when_the_resume_is_not_translated_into_that_language(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+
+        $response = $this->get('/sl');
+
+        $response->assertNotFound();
+        $response->assertSee('<a href="http://localhost" class="button">', escape: false);
+    }
+
+    public function test_it_links_every_published_language_as_an_alternate(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::SL]);
+
+        $response = $this->get('/sl');
+
+        $response->assertOk();
+        $response->assertSee('<link rel="canonical" href="http://localhost/sl">', escape: false);
+        $response->assertSeeInOrder([
+            '<link rel="alternate" hreflang="en" href="http://localhost/en">',
+            '<link rel="alternate" hreflang="sl" href="http://localhost/sl">',
+            '<link rel="alternate" hreflang="x-default" href="http://localhost">',
+        ], escape: false);
+    }
+
+    public function test_it_leaves_an_unpublished_language_out_of_the_alternates(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+        Resume::factory()->for($owner)->create(['locale' => Language::SL]);
+
+        $response = $this->get('/en');
+
+        $response->assertOk();
+        $response->assertDontSee('hreflang="sl"', escape: false);
+    }
+
     public function test_it_shows_work_experience_and_education_in_their_own_sections(): void
     {
         $resume = $this->createOwnersResume();
