@@ -180,6 +180,47 @@ class ContactFormTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', escape: false);
     }
 
+    public function test_a_valid_submission_returns_to_the_form_in_the_visitors_language(): void
+    {
+        $response = $this->post('/sl/contact', [
+            'email' => 'visitor@example.com',
+            'subject' => 'Pozdrav',
+            'message' => 'Rad bi se pogovoril.',
+            'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
+        ]);
+
+        $response->assertRedirect('/sl#contact')
+            ->assertSessionHas('contact_status', 'Thanks, your message has been received.');
+    }
+
+    public function test_a_rejected_submission_returns_to_the_form_in_the_visitors_language(): void
+    {
+        $response = $this->post('/sl/contact');
+
+        $response->assertRedirect('/sl#contact')
+            ->assertSessionHasErrors('email');
+    }
+
+    public function test_spam_gets_the_success_response_in_the_visitors_language_and_stores_nothing(): void
+    {
+        // Without honeypot fields the submission counts as spam.
+        Config::set('honeypot.enabled', true);
+
+        $response = $this->post('/sl/contact', [
+            'email' => 'visitor@example.com',
+            'subject' => 'Pozdrav',
+            'message' => 'Rad bi se pogovoril.',
+            'privacy_consent' => '1',
+            'altcha' => $this->solvedAltchaPayload(),
+        ]);
+
+        $response->assertRedirect('/sl#contact')
+            ->assertSessionHas('contact_status', 'Thanks, your message has been received.');
+        $this->assertDatabaseEmpty(ContactForm::class);
+        Queue::assertNothingPushed();
+    }
+
     public function test_it_returns_404_and_stores_nothing_when_disabled(): void
     {
         Config::set('contact.enabled', false);
