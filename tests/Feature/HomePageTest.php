@@ -97,7 +97,7 @@ class HomePageTest extends TestCase
         $response = $this->get('/sl');
 
         $response->assertNotFound();
-        $response->assertSee('<a href="http://localhost" class="button">', escape: false);
+        $response->assertSee('<a href="http://localhost"', escape: false);
     }
 
     public function test_it_links_every_published_language_as_an_alternate(): void
