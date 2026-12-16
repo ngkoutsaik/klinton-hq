@@ -167,7 +167,7 @@ a:hover {
     gap: 0.5rem;
 }
 
-.download-button {
+.button {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -183,7 +183,11 @@ a:hover {
     white-space: nowrap;
 }
 
-.download-button:hover {
+.page-not-found-button {
+    justify-content: center;
+}
+
+.button:hover {
     border-color: var(--resume-accent);
     color: var(--resume-accent);
 }
@@ -487,7 +491,7 @@ a:hover {
         font-size: 1.875rem;
     }
 
-    .download-button {
+    .button {
         display: none;
     }
 

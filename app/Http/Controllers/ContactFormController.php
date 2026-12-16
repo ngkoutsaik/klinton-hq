@@ -19,7 +19,7 @@ class ContactFormController extends Controller
 
         SendContactFormEmail::dispatch($contactForm->id);
 
-        return Redirect::to(URL::to('/').'#contact')
+        return Redirect::to(URL::route('resume.home').'#contact')
             ->with('contact_status', self::SUCCESS_MESSAGE);
     }
 }

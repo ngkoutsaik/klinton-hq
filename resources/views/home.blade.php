@@ -15,7 +15,7 @@
     $introText = strip_tags((string) $resume->intro);
     $description = Str::limit(Str::squish(html_entity_decode($introText, ENT_QUOTES)), 155)
         ?: "Resume of {$fullName}, {$jobTitle}.";
-    $canonicalUrl = url('/');
+    $canonicalUrl = URL::route('resume.home');
     $currentExperience = $workExperiences->first(fn ($experience) => $experience->in_progress || ! $experience->end_year);
     $personSchema = array_filter([
         '@context' => 'https://schema.org',
@@ -37,6 +37,12 @@
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    @isset($alternateLanguages)
+        @foreach ($alternateLanguages as $alternateLanguage)
+            <link rel="alternate" hreflang="{{ $alternateLanguage->value }}" href="{{ URL::route('resume.home', ['language' => $alternateLanguage]) }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ URL::to('/') }}">
+    @endisset
 
     <meta property="og:type" content="profile">
     <meta property="og:title" content="{{ $pageTitle }}">

@@ -61,12 +61,12 @@
             @enderror
         </div>
 
-        <button type="submit" class="download-button contact-submit">Send message</button>
+        <button type="submit" class="button contact-submit">Send message</button>
     </form>
 
     <div id="privacy-notice" class="privacy-notice" popover role="dialog" aria-labelledby="privacy-notice-title">
         <h3 id="privacy-notice-title">Privacy notice</h3>
 {{--        TODO add the text here later --}}
-        <button type="button" class="download-button" popovertarget="privacy-notice" popovertargetaction="hide">Close</button>
+        <button type="button" class="button" popovertarget="privacy-notice" popovertargetaction="hide">Close</button>
     </div>
 </section>

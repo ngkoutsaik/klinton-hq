@@ -46,6 +46,6 @@ class StoreContactFormRequest extends FormRequest
 
     protected function getRedirectUrl(): string
     {
-        return URL::to('/').'#contact';
+        return URL::route('resume.home').'#contact';
     }
 }

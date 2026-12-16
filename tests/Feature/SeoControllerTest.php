@@ -34,11 +34,11 @@ class SeoControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml');
-        $response->assertSee('<loc>'.url('/').'</loc>', escape: false);
+        $response->assertSee('<loc>http://localhost/en</loc>', escape: false);
         $response->assertSee('<lastmod>'.$resume->updated_at->toAtomString().'</lastmod>', escape: false);
     }
 
-    public function test_the_sitemap_uses_the_english_resume_when_a_slovenian_one_is_also_published(): void
+    public function test_the_sitemap_lists_each_published_language_with_its_own_last_update(): void
     {
         $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
         Resume::factory()->published()->for($owner)->create([
@@ -53,7 +53,24 @@ class SeoControllerTest extends TestCase
         $response = $this->get('/sitemap.xml');
 
         $response->assertOk();
-        $response->assertSee('<lastmod>2026-01-02T03:04:05+00:00</lastmod>', escape: false);
+        $response->assertSeeInOrder([
+            '<loc>http://localhost/en</loc>',
+            '<lastmod>2026-01-02T03:04:05+00:00</lastmod>',
+            '<loc>http://localhost/sl</loc>',
+            '<lastmod>2026-05-05T05:05:05+00:00</lastmod>',
+        ], escape: false);
+    }
+
+    public function test_the_sitemap_leaves_out_an_unpublished_language(): void
+    {
+        $owner = User::factory()->create(['email' => self::ADMIN_EMAIL]);
+        Resume::factory()->published()->for($owner)->create(['locale' => Language::EN]);
+        Resume::factory()->for($owner)->create(['locale' => Language::SL]);
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk();
+        $response->assertDontSee('<loc>http://localhost/sl</loc>', escape: false);
     }
 
     public function test_the_sitemap_is_not_found_for_an_unpublished_resume(): void

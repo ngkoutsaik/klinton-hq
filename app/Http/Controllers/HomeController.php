@@ -22,25 +22,32 @@ class HomeController extends Controller
     }
 
     /**
-     * Show the admin's published resume, or a coming soon page if there is none.
+     * Show the published resume in this language. If no language is published,
+     * show coming soon; if only this one is missing, 404.
      */
-    public function home(): View
+    public function home(Language $language): View
     {
-        $resume = $this->getResume();
+        $resume = $this->getResume($language);
 
         if ($resume === null) {
+            abort_if(Resume::publishedFor($this->adminEmail)->exists(), 404);
+
             return view('coming-soon');
         }
 
-        return view('home', ['resume' => $resume, 'isPdf' => false]);
+        return view('home', [
+            'resume' => $resume,
+            'isPdf' => false,
+            'alternateLanguages' => Resume::publishedFor($this->adminEmail)->orderBy('locale')->pluck('locale'),
+        ]);
     }
 
     /**
      * Download the admin's published resume as a PDF.
      */
-    public function download(): PdfBuilder
+    public function download(Language $language): PdfBuilder
     {
-        $resume = $this->getResume();
+        $resume = $this->getResume($language);
 
         abort_if($resume === null, 404);
         $user = $resume->user;
@@ -52,11 +59,11 @@ class HomeController extends Controller
             ->download($fileName);
     }
 
-    public function preview(): View
+    public function preview(Language $language): View
     {
         Gate::authorize('viewPreview', Resume::class);
 
-        $resume = $this->getResume();
+        $resume = $this->getResume($language);
 
         if ($resume === null) {
             return view('coming-soon');
@@ -65,7 +72,7 @@ class HomeController extends Controller
         return view('preview', ['resume' => $resume]);
     }
 
-    private function getResume(): ?Resume
+    private function getResume(Language $language): ?Resume
     {
         return Resume::publishedFor($this->adminEmail)->with(
             'user',
@@ -74,7 +81,7 @@ class HomeController extends Controller
             'links',
             'workExperiences',
             'education'
-        )->where('locale', Language::EN)
+        )->where('locale', $language)
             ->first();
     }
 }
