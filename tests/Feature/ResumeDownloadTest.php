@@ -34,7 +34,7 @@ class ResumeDownloadTest extends TestCase
         ]);
         $resume = Resume::factory()->published()->for($owner)->create();
 
-        $this->get(route('resume.download'))->assertOk();
+        $this->get('/en/download')->assertOk();
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->viewName === 'home'
             && $pdf->viewData['resume']->is($resume)
@@ -48,7 +48,7 @@ class ResumeDownloadTest extends TestCase
         $owner = User::factory()->create(['email' => self::OWNER_EMAIL]);
         Resume::factory()->published()->for($owner)->create();
 
-        $this->get(route('resume.download'))
+        $this->get('/en/download')
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
@@ -58,7 +58,7 @@ class ResumeDownloadTest extends TestCase
         $owner = User::factory()->create(['email' => self::OWNER_EMAIL]);
         Resume::factory()->published()->for($owner)->create();
 
-        $this->get(route('resume.download'))->assertOk();
+        $this->get('/en/download')->assertOk();
 
         Pdf::assertRespondedWithPdf(function (PdfBuilder $pdf): bool {
             $html = $pdf->getHtml();
@@ -83,7 +83,7 @@ class ResumeDownloadTest extends TestCase
         ResumeEntry::factory()->recycle($resume)->create(['organization' => 'Acme']);
         ResumeEntry::factory()->recycle($resume)->education()->create(['organization' => 'University of Ljubljana']);
 
-        $this->get(route('resume.download'))->assertOk();
+        $this->get('/en/download')->assertOk();
 
         Pdf::assertRespondedWithPdf(function (PdfBuilder $pdf): bool {
             $html = $pdf->getHtml();
@@ -106,7 +106,7 @@ class ResumeDownloadTest extends TestCase
         ]);
         Resume::factory()->published()->for($owner)->create();
 
-        $this->get(route('resume.download'))->assertOk();
+        $this->get('/en/download')->assertOk();
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->downloadName === 'jane_doe.pdf');
     }
@@ -116,7 +116,7 @@ class ResumeDownloadTest extends TestCase
         $owner = User::factory()->create(['email' => self::OWNER_EMAIL]);
         Resume::factory()->for($owner)->create();
 
-        $this->get(route('resume.download'))->assertNotFound();
+        $this->get('/en/download')->assertNotFound();
     }
 
     public function test_it_does_not_download_another_users_resume(): void
@@ -124,12 +124,12 @@ class ResumeDownloadTest extends TestCase
         User::factory()->create(['email' => self::OWNER_EMAIL]);
         Resume::factory()->published()->create();
 
-        $this->get(route('resume.download'))->assertNotFound();
+        $this->get('/en/download')->assertNotFound();
     }
 
     public function test_it_returns_not_found_when_there_is_no_resume(): void
     {
-        $this->get(route('resume.download'))->assertNotFound();
+        $this->get('/en/download')->assertNotFound();
     }
 
     public function test_it_rate_limits_downloads(): void
@@ -138,9 +138,9 @@ class ResumeDownloadTest extends TestCase
         Resume::factory()->published()->for($owner)->create();
 
         for ($i = 0; $i < 20; $i++) {
-            $this->get(route('resume.download'))->assertOk();
+            $this->get('/en/download')->assertOk();
         }
 
-        $this->get(route('resume.download'))->assertTooManyRequests();
+        $this->get('/en/download')->assertTooManyRequests();
     }
 }

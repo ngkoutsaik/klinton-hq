@@ -25,13 +25,13 @@ class PreviewPageTest extends TestCase
 
     public function test_it_forbids_a_guest(): void
     {
-        $this->get('/preview')->assertForbidden();
+        $this->get('/en/preview')->assertForbidden();
     }
 
     public function test_it_forbids_a_user_who_is_not_an_admin(): void
     {
         $this->actingAs(User::factory()->create())
-            ->get('/preview')
+            ->get('/en/preview')
             ->assertForbidden();
     }
 
@@ -41,7 +41,7 @@ class PreviewPageTest extends TestCase
         Resume::factory()->published()->for($admin)->create();
 
         $this->actingAs($admin)
-            ->get('/preview')
+            ->get('/en/preview')
             ->assertOk()
             ->assertViewIs('preview')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -50,7 +50,7 @@ class PreviewPageTest extends TestCase
     public function test_it_shows_coming_soon_to_the_admin_when_there_is_no_published_resume(): void
     {
         $this->actingAs(User::factory()->admin()->create(['email' => self::ADMIN_EMAIL]))
-            ->get('/preview')
+            ->get('/en/preview')
             ->assertOk()
             ->assertViewIs('coming-soon');
     }

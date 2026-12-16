@@ -6,7 +6,6 @@ use App\Models\Resume;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Tests\TestCase;
@@ -61,6 +60,6 @@ class TrustedProxiesTest extends TestCase
     {
         return $this->withServerVariables(['REMOTE_ADDR' => $from])
             ->withHeader('X-Forwarded-For', $forwardedFor)
-            ->get(URL::route('resume.download'));
+            ->get('/en/download');
     }
 }

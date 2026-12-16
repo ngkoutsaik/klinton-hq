@@ -19,7 +19,7 @@ class ContactFormSpamResponder implements SpamResponder
      */
     public function respond(Request $request, Closure $next): RedirectResponse
     {
-        return Redirect::to(URL::to('/').'#contact')
+        return Redirect::to(URL::route('resume.home').'#contact')
             ->with('contact_status', ContactFormController::SUCCESS_MESSAGE);
     }
 }

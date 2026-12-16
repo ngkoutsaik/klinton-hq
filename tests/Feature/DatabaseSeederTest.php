@@ -38,7 +38,7 @@ class DatabaseSeederTest extends TestCase
 
         $this->seed();
 
-        $this->get('/')->assertOk()->assertViewIs('home')->assertSeeText('University of Edinburgh');
+        $this->get('/en')->assertOk()->assertViewIs('home')->assertSeeText('University of Edinburgh');
     }
 
     public function test_it_does_not_seed_an_admin_in_production(): void

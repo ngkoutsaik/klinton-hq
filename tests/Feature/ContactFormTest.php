@@ -36,9 +36,9 @@ class ContactFormTest extends TestCase
     {
         $this->createOwnersResume();
 
-        $this->get('/')
+        $this->get('/en')
             ->assertOk()
-            ->assertSee('action="'.URL::route('contact.store').'"', escape: false)
+            ->assertSee('action="http://localhost/en/contact"', escape: false)
             ->assertSee('name="_token"', escape: false)
             ->assertSee('popovertarget="privacy-notice"', escape: false)
             ->assertSee('href="#contact"', escape: false)
@@ -50,7 +50,7 @@ class ContactFormTest extends TestCase
         Config::set('contact.enabled', false);
         $this->createOwnersResume();
 
-        $this->get('/')
+        $this->get('/en')
             ->assertOk()
             ->assertDontSee('id="contact"', escape: false)
             ->assertDontSee('href="#contact"', escape: false);
@@ -59,6 +59,8 @@ class ContactFormTest extends TestCase
     public function test_it_leaves_the_form_out_of_the_pdf(): void
     {
         $resume = $this->createOwnersResume();
+        // Outside a request SetLocale never runs, so the view's route() calls need the language filled in.
+        URL::defaults(['language' => 'en']);
 
         $html = View::make('home', ['resume' => $resume, 'isPdf' => true])->render();
 
@@ -68,7 +70,7 @@ class ContactFormTest extends TestCase
 
     public function test_a_valid_submission_stores_an_unsent_contact_form(): void
     {
-        $response = $this->post(URL::route('contact.store'), [
+        $response = $this->post('/en/contact', [
             'email' => 'visitor@example.com',
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
@@ -76,7 +78,7 @@ class ContactFormTest extends TestCase
             'altcha' => $this->solvedAltchaPayload(),
         ]);
 
-        $response->assertRedirect(URL::to('/').'#contact')
+        $response->assertRedirect('/en#contact')
             ->assertSessionHas('contact_status', 'Thanks, your message has been received.');
 
         $this->assertDatabaseHas(ContactForm::class, [
@@ -89,7 +91,7 @@ class ContactFormTest extends TestCase
 
     public function test_a_valid_submission_dispatches_the_send_job(): void
     {
-        $this->post(URL::route('contact.store'), [
+        $this->post('/en/contact', [
             'email' => 'visitor@example.com',
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
@@ -106,7 +108,7 @@ class ContactFormTest extends TestCase
 
     public function test_it_ignores_a_submitted_sent_flag(): void
     {
-        $this->post(URL::route('contact.store'), [
+        $this->post('/en/contact', [
             'email' => 'visitor@example.com',
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
@@ -120,7 +122,7 @@ class ContactFormTest extends TestCase
 
     public function test_it_rejects_an_empty_submission(): void
     {
-        $response = $this->post(URL::route('contact.store'));
+        $response = $this->post('/en/contact');
 
         $response->assertSessionHasErrors([
             'email' => 'The email field is required.',
@@ -152,7 +154,7 @@ class ContactFormTest extends TestCase
     #[DataProvider('invalidSubmissions')]
     public function test_it_rejects_an_invalid_submission(array $override, string $field, string $message): void
     {
-        $response = $this->post(URL::route('contact.store'), [
+        $response = $this->post('/en/contact', [
             'email' => 'visitor@example.com',
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
@@ -169,7 +171,7 @@ class ContactFormTest extends TestCase
     {
         $this->createOwnersResume();
 
-        $response = $this->from('/')->followingRedirects()->post(URL::route('contact.store'), [
+        $response = $this->from('/en')->followingRedirects()->post('/en/contact', [
             'subject' => '<script>alert(1)</script>',
         ]);
 
@@ -184,7 +186,7 @@ class ContactFormTest extends TestCase
         // Without honeypot fields this would be treated as spam, so it proves the 404 comes first.
         Config::set('honeypot.enabled', true);
 
-        $response = $this->post(URL::route('contact.store'), [
+        $response = $this->post('/en/contact', [
             'email' => 'visitor@example.com',
             'subject' => 'Hello',
             'message' => 'I would like to talk.',
