@@ -183,6 +183,10 @@ a:hover {
     white-space: nowrap;
 }
 
+.page-not-found-button {
+    justify-content: center;
+}
+
 .button:hover {
     border-color: var(--resume-accent);
     color: var(--resume-accent);
@@ -489,11 +493,6 @@ a:hover {
 
     .button {
         display: none;
-    }
-
-
-    .page-not-found-button{
-        text-align: center;
     }
 
     .section-title {
