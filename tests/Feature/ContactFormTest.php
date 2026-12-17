@@ -20,6 +20,8 @@ class ContactFormTest extends TestCase
 
     private const string ADMIN_EMAIL = 'test@example.com';
 
+    private const string CONTACT_EMAIL = 'hello@example.com';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,6 +31,7 @@ class ContactFormTest extends TestCase
         Queue::fake();
         Config::set('admin.email', self::ADMIN_EMAIL);
         Config::set('contact.enabled', true);
+        Config::set('contact.email', self::CONTACT_EMAIL);
         Config::set('honeypot.enabled', false);
     }
 
@@ -42,10 +45,11 @@ class ContactFormTest extends TestCase
             ->assertSee('name="_token"', escape: false)
             ->assertSee('popovertarget="privacy-notice"', escape: false)
             ->assertSee('href="#contact"', escape: false)
+            ->assertDontSee('mailto:', escape: false)
             ->assertSee('<altcha-widget challenge="'.URL::route('contact.challenge').'">', escape: false);
     }
 
-    public function test_it_hides_the_form_on_the_homepage_when_disabled(): void
+    public function test_it_links_the_contact_button_to_the_email_when_the_form_is_disabled(): void
     {
         Config::set('contact.enabled', false);
         $this->createOwnersResume();
@@ -53,7 +57,20 @@ class ContactFormTest extends TestCase
         $this->get('/en')
             ->assertOk()
             ->assertDontSee('id="contact"', escape: false)
-            ->assertDontSee('href="#contact"', escape: false);
+            ->assertDontSee('href="#contact"', escape: false)
+            ->assertSee('href="mailto:'.self::CONTACT_EMAIL.'"', escape: false);
+    }
+
+    public function test_it_hides_the_contact_button_when_the_form_is_disabled_and_there_is_no_email(): void
+    {
+        Config::set('contact.enabled', false);
+        Config::set('contact.email', null);
+        $this->createOwnersResume();
+
+        $this->get('/en')
+            ->assertOk()
+            ->assertDontSee('href="#contact"', escape: false)
+            ->assertDontSee('mailto:', escape: false);
     }
 
     public function test_it_leaves_the_form_out_of_the_pdf(): void
@@ -66,6 +83,7 @@ class ContactFormTest extends TestCase
 
         $this->assertStringNotContainsString('id="contact"', $html);
         $this->assertStringNotContainsString('href="#contact"', $html);
+        $this->assertStringNotContainsString('mailto:', $html);
     }
 
     public function test_a_valid_submission_stores_an_unsent_contact_form(): void

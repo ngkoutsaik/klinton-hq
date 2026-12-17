@@ -9,6 +9,12 @@
     $skills = $resume->activeSkills;
     $skillsByType = $skills->groupBy(fn ($skill) => $skill->type->value);
     $showContactForm = Config::boolean('contact.enabled') ;
+    $contactEmail = Config::get('contact.email');
+    $contactUrl = match (true) {
+        $showContactForm => '#contact',
+        filled($contactEmail) => "mailto:{$contactEmail}",
+        default => null,
+    };
     $appName = Config::string('app.name');
 
     $jobTitle = 'Senior Software Engineer';
@@ -65,7 +71,9 @@
             <a href="#work">Work</a>
             <a href="#experience">Experience</a>
             <a href="#skills">Skills</a>
-            <a href="#contact">Contact</a>
+            @if($contactUrl)
+                <a href="{{ $contactUrl }}">Contact</a>
+            @endif
         </nav>
     </div>
 </header>
@@ -102,8 +110,8 @@
     </div>
 
     <div class="header-actions">
-        @if($showContactForm)
-            <a href="#contact" class="button">
+        @if($contactUrl)
+            <a href="{{ $contactUrl }}" class="button">
                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
