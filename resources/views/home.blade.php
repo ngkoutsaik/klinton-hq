@@ -76,6 +76,7 @@
         :links="$links"
         :is-pdf="$isPdf"
         :show-contact-form="$showContactForm"
+        :languages="$alternateLanguages ?? []"
     ></x-resume-header>
 
     @if($resume->intro)
