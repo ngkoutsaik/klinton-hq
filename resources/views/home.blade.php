@@ -9,6 +9,13 @@
     $skills = $resume->activeSkills;
     $skillsByType = $skills->groupBy(fn ($skill) => $skill->type->value);
     $showContactForm = Config::boolean('contact.enabled') && $isPdf !== true;
+    $contactEmail = Config::get('contact.email');
+    $contactUrl = match (true) {
+        $isPdf === true => null,
+        $showContactForm => '#contact',
+        filled($contactEmail) => "mailto:{$contactEmail}",
+        default => null,
+    };
 
     $jobTitle = 'Senior Software Engineer';
     $pageTitle = "{$fullName} – {$jobTitle}";
@@ -75,7 +82,7 @@
         :extra-infos="$extraInfos"
         :links="$links"
         :is-pdf="$isPdf"
-        :show-contact-form="$showContactForm"
+        :contact-url="$contactUrl"
         :languages="$alternateLanguages ?? []"
     ></x-resume-header>
 
