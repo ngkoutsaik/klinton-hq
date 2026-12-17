@@ -183,13 +183,63 @@ a:hover {
     white-space: nowrap;
 }
 
+.button:hover {
+    border-color: var(--resume-accent);
+    color: var(--resume-accent);
+}
+
 .page-not-found-button {
     justify-content: center;
 }
 
-.button:hover {
+.language-switcher {
+    align-items: stretch;
+    gap: 0;
+    padding: 0.1875rem;
+}
+
+.language-switcher:hover {
+    border-color: var(--resume-border-strong);
+    color: inherit;
+}
+
+/* Inner radius = pill radius (0.5rem) minus its padding and border, so the corners nest. */
+.language-switcher-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    text-transform: uppercase;
+}
+
+/* A pseudo-element, not border-left: border-radius would curve the divider's ends. */
+.language-switcher-item + .language-switcher-item::before {
+    content: "";
+    position: absolute;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    left: -1px;
+    border-left: 1px solid var(--resume-border-strong);
+}
+
+.language-switcher-item:hover::before,
+.language-switcher-item:focus-visible::before,
+.language-switcher-item:hover + .language-switcher-item::before,
+.language-switcher-item:focus-visible + .language-switcher-item::before {
+    display: none;
+}
+
+.language-switcher-item:hover,
+.language-switcher-item:focus-visible {
     border-color: var(--resume-accent);
     color: var(--resume-accent);
+}
+
+.language-switcher-item[aria-current] {
+    text-decoration: underline;
+    pointer-events: none;
 }
 
 /* Sections */

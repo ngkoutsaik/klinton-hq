@@ -1,4 +1,4 @@
-@props(['fullName', 'lookingForRole', 'extraInfos', 'links', 'isPdf', 'showContactForm'])
+@props(['fullName', 'lookingForRole', 'extraInfos', 'links', 'isPdf', 'showContactForm', 'languages'])
 <header class="resume-header">
     <div class="resume-identity">
         <div class="resume-heading">
@@ -62,5 +62,19 @@
             </svg>
             Download CV
         </a>
+
+        @if(count($languages) > 1)
+            <div class="button language-switcher">
+                @foreach ($languages as $language)
+                    <a href="{{ URL::route('resume.home', ['language' => $language]) }}"
+                       class="language-switcher-item"
+                       hreflang="{{ $language->value }}"
+                       lang="{{ $language->value }}"
+                       aria-label="{{ $language->getLabel() }}"
+                       @if (App::getLocale() === $language->value) aria-current="page" @endif
+                    >{{ $language->value }}</a>
+                @endforeach
+            </div>
+        @endif
     </div>
 </header>
