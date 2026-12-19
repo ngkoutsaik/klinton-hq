@@ -202,6 +202,39 @@ class ResumeFormTest extends TestCase
         $component->assertHasNoFormErrors(["workExperiences.$key.end_year"]);
     }
 
+    public function test_it_saves_the_summary_of_a_work_entry(): void
+    {
+        $resume = Resume::factory()->create();
+        $entry = ResumeEntry::factory()->recycle($resume)->create(['summary' => null]);
+        $component = Livewire::test(EditResume::class, ['record' => $resume->getRouteKey()]);
+        $key = array_key_first($component->get('data.workExperiences'));
+
+        $component
+            ->set("data.workExperiences.$key.summary", 'Led the API rewrite.')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Led the API rewrite.', $entry->fresh()->summary);
+    }
+
+    public function test_it_rejects_a_summary_longer_than_255_characters(): void
+    {
+        [$component, $key] = $this->createWithWorkEntry(['summary' => str_repeat('a', 256)]);
+
+        $component->assertHasFormErrors(["workExperiences.$key.summary" => 'max']);
+    }
+
+    public function test_it_shows_the_summary_field_on_work_entries_only(): void
+    {
+        $component = Livewire::test(CreateResume::class);
+        $workKey = array_key_first($component->get('data.workExperiences'));
+        $educationKey = array_key_first($component->get('data.education'));
+
+        $component
+            ->assertFormFieldExists("workExperiences.$workKey.summary")
+            ->assertFormFieldDoesNotExist("education.$educationKey.summary");
+    }
+
     /**
      * @param  array<string, mixed>  $entry
      * @return array{Testable, string}

@@ -24,6 +24,7 @@ class ResumeEntryFactory extends Factory
             'organization' => $this->faker->name(),
             'location' => $this->faker->word(),
             'description' => $this->faker->text(),
+            'summary' => $this->faker->sentence(),
             'start_year' => $this->faker->numberBetween(2000, 2015),
             'start_month' => $this->faker->optional()->numberBetween(1, 12),
             'end_year' => $this->faker->numberBetween(2016, 2025),
