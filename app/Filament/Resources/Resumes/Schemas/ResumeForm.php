@@ -29,7 +29,10 @@ class ResumeForm
     {
         $workExperiences = self::getConfiguredRepeaterComponent('workExperiences', 1);
         $workSchema = self::getResumeEntrySchema(ResumeEntryType::WORK);
-        $workSchema[] = Grid::make(1)->schema([self::getConfiguredRichEditorComponent('description')]);
+        $workSchema[] = Grid::make(1)->schema([
+            TextInput::make('summary')->maxLength(255),
+            self::getConfiguredRichEditorComponent('description'),
+        ]);
 
         $workExperiences->schema($workSchema);
 

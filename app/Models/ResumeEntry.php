@@ -17,6 +17,7 @@ class ResumeEntry extends Model
         'organization',
         'location',
         'description',
+        'summary',
         'start_year',
         'start_month',
         'end_year',
